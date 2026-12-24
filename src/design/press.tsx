@@ -413,8 +413,9 @@ export function FilterChips<T extends string>({
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      style={{ marginHorizontal: -20, flexGrow: 0 }}
-      contentContainerStyle={{ paddingHorizontal: 20, direction: dir }}
+      // The margin of a page on the phone: the row reaches from edge to edge, and not further.
+      style={{ marginHorizontal: -12, flexGrow: 0 }}
+      contentContainerStyle={{ paddingHorizontal: 12, direction: dir }}
     >
       <View role="radiogroup" aria-label={label} style={{ flexDirection: 'row', gap: 8 }}>
         {chips}
