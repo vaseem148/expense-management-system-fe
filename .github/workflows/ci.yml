@@ -29,8 +29,9 @@ jobs:
         run: npm run lint
       - name: Types
         run: npm run types
+      # The second reporter writes a failed test beside its line, where everybody can read it.
       - name: Tests
-        run: npm test -- --ci
+        run: npm test -- --ci --reporters=default --reporters=github-actions
       - name: Web app
         run: npm run build
       # The pages in a real browser, with a server that answers with the examples of the contract.
