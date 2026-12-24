@@ -65,8 +65,15 @@ it('approves the clean claims that are still chosen, together and with their ver
 });
 
 it('decides with one key, goes on to the next claim, and "Undo" brings it back unsent', async () => {
-  const server = await openPage(<ApprovalPanel id={priya} />, 'manager');
-  await until(() => find('button', /^Approve AED/) !== undefined);
+  // The list stands beside the claim, as on a wide screen: without it nobody knows the next one.
+  const server = await openPage(
+    <>
+      <List />
+      <ApprovalPanel id={priya} />
+    </>,
+    'manager',
+  );
+  await until(() => seen('Taxis to the airport') && find('button', /^Approve AED/) !== undefined);
   await press('a');
   await until(() => gone.length > 0);
   expect(gone[0]).toMatch(/^\/approvals\/01a2/);
