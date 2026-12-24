@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Format
+        run: npm run format:check
+      - name: Linter
+        run: npm run lint
+      - name: Types
+        run: npm run types
+      - name: Tests
+        run: npm test -- --ci
+      - name: Web app
+        run: npm run build
+      # The pages in a real browser, with a server that answers with the examples of the contract.
+      - name: Pages in the browser
+        run: npm run drive -- states

@@ -1,0 +1,8 @@
+/dist/
+/.expo/
+/node_modules/
+/package-lock.json
+/src/api/schema.d.ts
+/nativewind-env.d.ts
+/expo-env.d.ts
+/api/openapi.yaml

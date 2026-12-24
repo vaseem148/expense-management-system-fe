@@ -1,0 +1,70 @@
+{
+  "expo": {
+    "name": "Masroof",
+    "slug": "masroof",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/images/icon.png",
+    "scheme": "masroof",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.masroof.demo"
+    },
+    "android": {
+      "package": "app.masroof.demo",
+      "adaptiveIcon": {
+        "backgroundColor": "#FF7F93",
+        "foregroundImage": "./assets/images/adaptive-icon.png"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "asyncRoutes": false
+        }
+      ],
+      "expo-font",
+      "expo-secure-store",
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 96,
+          "backgroundColor": "#F9DDE1",
+          "dark": {
+            "image": "./assets/images/splash-icon.png",
+            "backgroundColor": "#151112"
+          }
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Masroof uses the camera to photograph receipts.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Masroof opens the photos you choose as receipts."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "supportsRTL": true
+    },
+    "description": "Snap a receipt and it fills itself in: rules, company cards and UAE VAT."
+  }
+}

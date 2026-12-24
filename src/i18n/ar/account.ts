@@ -1,0 +1,98 @@
+import type { account as english } from '../en/account';
+import { formatsOf } from '../format';
+import { countedArabic } from '../plural';
+
+const f = formatsOf('ar');
+
+export const account: typeof english = {
+  signIn: {
+    title: 'تسجيل الدخول',
+    email: 'البريد الإلكتروني',
+    password: 'كلمة المرور',
+    showPassword: 'إظهار كلمة المرور',
+    hidePassword: 'إخفاء كلمة المرور',
+    button: 'دخول',
+    emailNeeded: 'اكتب بريدك الإلكتروني.',
+    emailWrong: 'هذا لا يبدو بريداً إلكترونياً.',
+    passwordNeeded: 'اكتب كلمة المرور.',
+    noAccount: 'ليس لديك حساب؟ جرّب التطبيق بدور موظف أو مدير أو المالية أو مسؤول النظام.',
+    lookAround: 'جرّب التطبيق بلا حساب',
+  },
+
+  session: {
+    over: 'انتهت جلستك',
+    overText: 'سجّل الدخول من جديد لتعود إلى هذه الصفحة.',
+    visitOver: 'انتهت زيارتك',
+    visitOverText: 'حُذف كل ما فعلته هنا بعد يومين. هل تبدأ زيارة جديدة؟',
+    visitLost: 'لا يمكن فتح زيارتك من جديد. هل تبدأ زيارة أخرى؟',
+    startNew: 'ابدأ زيارة جديدة',
+  },
+
+  settings: {
+    title: 'الإعدادات',
+    you: 'بياناتك',
+    name: 'الاسم',
+    job: 'المنصب',
+    email: 'البريد الإلكتروني',
+    department: 'القسم',
+    bankAccount: 'الحساب البنكي',
+    accountEnd: (last4) => `ينتهي بـ ${last4}`,
+    noAccount: 'غير مسجّل',
+    look: 'المظهر',
+    light: 'فاتح',
+    dark: 'داكن',
+    likePhone: 'حسب الهاتف',
+    likeDevice: 'حسب الجهاز',
+    lessMotion: 'حركة أقل',
+    lessMotionHint: 'بلا انزلاق ولا طباعة متحركة، ويظهر كل شيء فوراً.',
+    language: 'اللغة',
+    english: 'English',
+    arabic: 'العربية',
+    signOutTitle: 'تسجيل الخروج؟',
+    receiptsLost: countedArabic({
+      zero: 'لا إيصالات معلّقة على هذا الجهاز.',
+      one: 'إيصال واحد محفوظ على هذا الجهاز فقط، وتسجيل الخروج يحذفه.',
+      two: 'إيصالان محفوظان على هذا الجهاز فقط، وتسجيل الخروج يحذفهما.',
+      few: '# إيصالات محفوظة على هذا الجهاز فقط، وتسجيل الخروج يحذفها.',
+      many: '# إيصالاً محفوظة على هذا الجهاز فقط، وتسجيل الخروج يحذفها.',
+      other: '# إيصال محفوظة على هذا الجهاز فقط، وتسجيل الخروج يحذفها.',
+    }),
+    stay: 'البقاء',
+    password: 'كلمة المرور',
+    changePassword: 'تغيير كلمة المرور',
+    currentPassword: 'كلمة المرور الحالية',
+    newPassword: 'كلمة المرور الجديدة',
+    newPasswordHint: '12 حرفاً على الأقل.',
+    passwordChanged: 'تغيّرت كلمة المرور، وتم الخروج من أجهزتك الأخرى.',
+  },
+
+  about: {
+    title: 'عن هذه النسخة التجريبية',
+    what: 'مصروف تطبيق للمصاريف: تصوّر إيصالاً فيقرأ تفاصيله، وينبّهك إلى القواعد قبل الإرسال، ويتابع المبلغ حتى يعود إليك.',
+    portfolio: 'هذا مشروع لعرض الأعمال، ولا تعمل به أي شركة.',
+    madeUp: 'ما هو من نسج الخيال',
+    madeUpText:
+      'شركة الكثيب السابع للاستشارات وموظفوها، والمتاجر والإيصالات والبطاقات وكل الأرقام. ويواصل من حولك الإنفاق بينما تتصفح.',
+    real: 'ما هو حقيقي',
+    realText: 'يجري هذا على الخادم أمامك، وكل سطر يقودك إلى شفرته.',
+    realReading: 'قراءة صورة الإيصال',
+    realRules: 'القواعد وجملها',
+    realMatching: 'إيجاد الإيصال المناسب لعملية البطاقة',
+    realVat: 'الضريبة وما يمكن استرداده منها',
+    reader: 'من يقرأ الإيصالات',
+    readerClaude: `${f.safe('Claude')} يقرأ الإيصالات هنا. وإن لم يُجب قرأها قارئنا وأخبرك بذلك.`,
+    readerRules: `قارئنا الخاص يقرأها هنا: يستخرج ${f.safe('Tesseract')} النص من الصورة، ثم تجد القواعد المتجر واليوم والإجمالي والضريبة.`,
+    visit: 'زيارتك',
+    visitEnds: (moment, day) =>
+      `يُحذف كل ما تفعله يوم ${Number(day.slice(8))} ${f.monthName(day)} الساعة ${f.time(moment)}.`,
+    startAgain: 'ابدأ من جديد',
+    startAgainText: 'تحصل على شخص جديد وإيصالات جديدة، ويختفي ما فعلته من شاشتك.',
+    notAdvice: 'ليست استشارة',
+    notAdviceText: 'حُسبت الضريبة وفق فهمنا للقانون، ولم يراجعها مستشار ضريبي.',
+    code: 'الشفرة المصدرية',
+    codeServer: `الخادم، بلغة ${f.safe('Kotlin')}`,
+    codeApp: `هذا التطبيق، بـ ${f.safe('React Native')}`,
+    version: (version) => `الإصدار ${version}`,
+    licences: `الخطوط: ${f.safe('Cairo')} و${f.safe('Azeret Mono')} برخصة ${f.safe('SIL Open Font License')}. الأيقونات: ${f.safe('Lucide')} برخصة ${f.safe('ISC')}.`,
+  },
+};

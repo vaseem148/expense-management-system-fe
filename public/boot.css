@@ -1,0 +1,36 @@
+/* The first paint, before the app is there. The colours are "page" and "ink" of src/design/tokens.json; a test compares them. */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: #f9dde1;
+  color: #1e191a;
+}
+html.dark,
+html.dark body {
+  background: #151112;
+  color: #f7f0f1;
+}
+body {
+  overflow: hidden;
+}
+#root {
+  display: flex;
+  height: 100%;
+  flex: 1;
+}
+/* The mark waits in the middle until the app has drawn something. */
+.first {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 500 16px/1.5 system-ui;
+}
+.first svg {
+  width: 72px;
+  height: 72px;
+}
+#root:not(:empty) + .first {
+  display: none;
+}
