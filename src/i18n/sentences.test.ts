@@ -175,6 +175,30 @@ describe('what a rule says', () => {
     expect(arabic).not.toMatch(/undefined|NaN|…|null/);
   });
 
+  it('names at the end of a new expense what is still open', () => {
+    expect(en.stillOpen([])).toBe('');
+    expect(en.stillOpen(['purpose', 'attendees'])).toBe(
+      'Still open before you send it in: what it was for and who was there.',
+    );
+    expect(ar.stillOpen(['purpose', 'attendees'])).toBe('قبل التقديم أضف: الغرض وأسماء الحاضرين.');
+  });
+
+  it('says a printed strip aloud, with what is still open', () => {
+    const lacks = 'Still open before you send it in: who was there.';
+    const aloud = (toCheck: number, open: string) =>
+      en.capture.printedAloud('Karak House', '186 dirhams', '21 December', toCheck, open);
+    expect(aloud(0, '')).toBe('Karak House, 186 dirhams, 21 December. Nothing to check.');
+    expect(aloud(1, '')).toBe('Karak House, 186 dirhams, 21 December. 1 thing to check.');
+    expect(aloud(0, lacks)).toBe(`Karak House, 186 dirhams, 21 December. ${lacks}`);
+    expect(aloud(2, lacks)).toBe(
+      `Karak House, 186 dirhams, 21 December. 2 things to check. ${lacks}`,
+    );
+    expect(ar.capture.printedAloud('بيت الكرك', '', '', 0, '')).toBe('بيت الكرك. لا شيء للتحقق.');
+    expect(ar.capture.printedAloud('بيت الكرك', '', '', 0, 'قبل التقديم أضف: الغرض.')).toBe(
+      'بيت الكرك. قبل التقديم أضف: الغرض.',
+    );
+  });
+
   it('speaks of a category it does not know by its name', () => {
     const about = { category: { code: 'gifts', name: { en: 'Gifts', ar: 'هدايا' } } };
     expect(en.finding(finding('category_blocked', {}), about).title).toBe(

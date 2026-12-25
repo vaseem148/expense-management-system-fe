@@ -17,14 +17,18 @@ async function until(read, wanted, seconds = 15) {
   }
 }
 
-const chooseRow = (page, text) =>
-  page.evaluate((words) => {
-    const row = [...document.querySelectorAll('[role=option]')].find((one) =>
-      one.textContent.includes(words),
-    );
-    row?.click();
-    return Boolean(row);
-  }, text);
+/** Presses the row of this payment. The same shop may stand there twice, so the amount has to fit as well. */
+const chooseRow = (page, { merchant, amount }) =>
+  page.evaluate(
+    (words) => {
+      const row = [...document.querySelectorAll('[role=option]')].find((one) =>
+        words.every((word) => one.textContent.includes(word)),
+      );
+      row?.click();
+      return Boolean(row);
+    },
+    [merchant, (amount.amount / 100).toLocaleString('en', { minimumFractionDigits: 2 })],
+  );
 
 async function cards({ browser, site, people, problems, check }) {
   const person = await arrive(browser, { site, role: 'finance' });
@@ -44,7 +48,7 @@ async function cards({ browser, site, people, problems, check }) {
   await settled(page);
 
   await check('Enter pins the pair that is chosen, and Undo takes it back unsent', async () => {
-    if (!(await chooseRow(page, pair.merchant))) return [`${pair.merchant} is not in the list`];
+    if (!(await chooseRow(page, pair))) return [`${pair.merchant} is not in the list`];
     await says(page, pair.suggestion.expense.merchant);
     await page.keyboard.press('Enter');
     await says(page, t.cards.pinned);
@@ -53,13 +57,13 @@ async function cards({ browser, site, people, problems, check }) {
     return [...(await until(state(pair), 'open', 1)), ...(await lookAt(page, 'en'))];
   });
   await check('the second time the two stay together', async () => {
-    await chooseRow(page, pair.merchant);
+    await chooseRow(page, pair);
     await page.waitForSelector(named('button', t.cards.pin), { visible: true });
     await page.keyboard.press('Enter');
     return until(state(pair), 'matched', 20);
   });
   await check('a private payment is kept back, and Undo gives it back', async () => {
-    if (!(await chooseRow(page, alone.merchant))) return [`${alone.merchant} is not in the list`];
+    if (!(await chooseRow(page, alone))) return [`${alone.merchant} is not in the list`];
     // The bar, the sheet and the question have the same words; the newest one lies on top.
     for (let step = 0; step < 3; step += 1) {
       await wait(600);

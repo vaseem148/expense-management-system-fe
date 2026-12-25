@@ -6,7 +6,6 @@ import { useMe } from '@/api/session';
 import type { ExpenseCheck, Finding as FindingOf, Reading } from '@/api/types';
 import { useGet } from '@/api/useApi';
 import {
-  Button,
   Field,
   Finding,
   Icon,
@@ -23,7 +22,7 @@ import { t } from '@/i18n/texts';
 import { type Edits, type Fields, missingOf, type ReadField } from '@/outbox/capture';
 
 import { type Editable, EditSheet } from './EditSheet';
-import { lastPurposes } from './purposes';
+import { type Neighbour, OurFields } from './OurFields';
 import { ShopName } from './ShopName';
 
 const weight = { stop: 0, warn: 1, inform: 2 };
@@ -40,6 +39,8 @@ type Props = {
   why?: string | undefined;
   /** The line "Claim". */
   claim: ReactNode;
+  /** Other receipts of this claim, for answers that are the same. */
+  neighbours?: Neighbour[] | undefined;
   /** The picture for the small sheet in which one line is changed. */
   picture?: ReactNode;
   /** What a finding offers beside the field for the reason. */
@@ -65,6 +66,7 @@ export function ExpenseStrip({
   check,
   why,
   claim,
+  neighbours,
   picture,
   actionOf,
   printing = false,
@@ -183,11 +185,12 @@ export function ExpenseStrip({
       {...(!its && onEdit && !later ? { unsure: t.field.unsure } : null)}
     />,
     claim,
-    <Ours
+    <OurFields
       key="ours"
       fields={fields}
       unit={its?.unit ?? 'none'}
       guests={its?.code === 'client_meal'}
+      neighbours={neighbours}
       onEdit={onEdit}
     />,
     check ? (
@@ -323,93 +326,6 @@ function Items({
             </View>
           ))
         : null}
-    </View>
-  );
-}
-
-/** What no receipt can say: what it was for, and for some categories who or how many. */
-function Ours({
-  fields,
-  unit,
-  guests,
-  onEdit,
-}: {
-  fields: Fields;
-  unit: 'none' | 'person' | 'night';
-  guests: boolean;
-  onEdit?: ((more: Edits) => void) | undefined;
-}) {
-  const [last] = useState(lastPurposes);
-  const [typed, setTyped] = useState<string | null>(null);
-  if (!onEdit)
-    return (
-      <View style={{ gap: 6, paddingTop: 6 }}>
-        {[
-          { label: t.capture.purpose, text: fields.purpose },
-          {
-            label: unit === 'night' ? t.capture.nights : t.capture.people,
-            text: unit === 'none' ? '' : t.number(fields.units),
-          },
-          { label: t.capture.attendees, text: guests ? fields.attendees : '' },
-          { label: t.capture.sayWhy, text: fields.justification },
-        ]
-          .filter(({ text }) => text)
-          .map(({ label, text }) => (
-            <View key={label} accessible>
-              <Txt variant="small" tone="muted">
-                {label}
-              </Txt>
-              <Txt>{text}</Txt>
-            </View>
-          ))}
-      </View>
-    );
-  const others = last.filter((one) => one !== fields.purpose);
-  return (
-    <View style={{ gap: 12, paddingTop: 10 }}>
-      {unit === 'none' ? null : (
-        <Field
-          label={unit === 'night' ? t.capture.nights : t.capture.people}
-          value={typed ?? String(fields.units)}
-          onChangeText={(value) => {
-            const digits = value.replace(/\D/g, '').slice(0, 3);
-            setTyped(digits);
-            const units = Number(digits);
-            if (units >= 1 && units <= 500) onEdit({ units });
-          }}
-          onBlur={() => setTyped(null)}
-          inputMode="numeric"
-          print
-        />
-      )}
-      {guests ? (
-        <Field
-          label={t.capture.attendees}
-          hint={t.capture.attendeesHint}
-          value={fields.attendees}
-          onChangeText={(attendees) => onEdit({ attendees })}
-          maxLength={300}
-        />
-      ) : null}
-      <Field
-        label={t.capture.purpose}
-        value={fields.purpose}
-        onChangeText={(purpose) => onEdit({ purpose })}
-        maxLength={300}
-      />
-      {others.length > 0 && !fields.purpose ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {others.map((one) => (
-            <Button
-              key={one}
-              size="small"
-              kind="quiet"
-              label={one}
-              onPress={() => onEdit({ purpose: one })}
-            />
-          ))}
-        </View>
-      ) : null}
     </View>
   );
 }

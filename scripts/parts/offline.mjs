@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 import { alive, arrive, go, open, phone, press, says, wait, write } from '../lib/browser.mjs';
 import { lookAt } from '../lib/checks.mjs';
-import { pressText } from '../lib/receipts.mjs';
+import { pressText, watchExpenses } from '../lib/receipts.mjs';
 import { words } from '../lib/words.mjs';
 
 const t = words.en;
@@ -16,7 +16,8 @@ const nobodyThere = [/ERR_|Failed to fetch|Failed to load resource|Load failed|N
 async function garage({ browser, site, network, people, problems, check }) {
   const person = await arrive(browser, { site, role: 'employee' });
   people.push(person);
-  const { expense, folder } = await prepare(person, site);
+  const folder = await prepare(person, site);
+  const added = await watchExpenses(person);
   const page = await open(person, { screen: phone, problems, expected: nobodyThere });
   const noNetwork = async (dead) => {
     network.cut(dead);
@@ -65,21 +66,12 @@ async function garage({ browser, site, network, people, problems, check }) {
   });
   await check('with a network it goes up by itself, once', async () => {
     await noNetwork(false);
-    const now = () => person.ask('GET', '/expenses?limit=5');
-    let there = await now();
-    for (const end = Date.now() + 60_000; there.total === expense.total; there = await now()) {
+    for (const end = Date.now() + 60_000; !(await added()); await wait(1_000))
       if (Date.now() > end) throw new Error('after a minute it has not arrived');
-      await wait(1_000);
-    }
+    // Time enough for a second one, if it were sent twice.
     await wait(4_000);
-    there = await now();
-    const [newest] = there.items;
-    return [
-      ...(there.total === expense.total + 1
-        ? []
-        : [`there are ${there.total - expense.total} new expenses`]),
-      ...(newest.amount.amount === 6175 ? [] : [`what was typed is lost: ${newest.amount.amount}`]),
-    ];
+    const { amount } = await added();
+    return amount.amount === 6175 ? [] : [`what was typed is lost: ${amount.amount}`];
   });
   await check('and the page says so without being touched', async () => {
     await page.waitForFunction((words) => !document.body.innerText.includes(words), {}, [
@@ -91,15 +83,15 @@ async function garage({ browser, site, network, people, problems, check }) {
   rmSync(folder, { recursive: true, force: true });
 }
 
-/** A picture to take with us, and how many expenses there are before. */
-async function prepare({ ask, address }, site) {
+/** A picture to take with us. */
+async function prepare({ address }, site) {
   const folder = mkdtempSync(join(tmpdir(), 'masroof-'));
   const picture = await fetch(`${site}/api/samples/taxi/picture`, {
     headers: { 'x-forwarded-for': address },
   });
   if (!picture.ok) throw new Error(`the picture of a sample was answered with ${picture.status}`);
   writeFileSync(join(folder, 'receipt.jpg'), Buffer.from(await picture.arrayBuffer()));
-  return { expense: await ask('GET', '/expenses?limit=1'), folder };
+  return folder;
 }
 
 export const offline = [{ name: 'offline', server: 'real', run: garage }];

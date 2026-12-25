@@ -188,6 +188,7 @@ export const capture: typeof english = {
     noVat: 'غير مذكورة',
     paidWith: 'طريقة الدفع',
     inCash: 'دُفع نقداً',
+    wasCompanyCard: 'نعم، كانت بطاقة الشركة',
     invoiceNumber: 'رقم الفاتورة',
     invoiceKind: 'نوع الإيصال',
     items: countedArabic({
@@ -214,6 +215,7 @@ export const capture: typeof english = {
     attendees: 'من كان حاضراً؟',
     attendeesHint: 'أسماء الضيوف وشركاتهم',
     people: 'عدد الأشخاص على الطاولة',
+    peopleHint: 'أنت وضيوفك',
     nights: 'عدد الليالي',
     sayWhy: 'اذكر السبب في جملة واحدة',
     rate: (foreign, rate, day) =>
@@ -257,17 +259,21 @@ export const capture: typeof english = {
     unreadable: 'تعذّرت قراءة هذا الإيصال. اكتب الأسطر الأربعة بنفسك، وستبقى الصورة معها.',
     readAgain: 'اقرأه مجدداً',
 
-    printedAloud: (shop, total, day, toCheck) =>
-      `${[shop, total, day].filter(Boolean).join('، ')}. ${
+    printedAloud: (shop, total, day, toCheck, lacks) =>
+      [
+        `${[shop, total, day].filter(Boolean).join('، ')}.`,
         {
-          zero: 'لا شيء للتحقق.',
+          zero: lacks ? '' : 'لا شيء للتحقق.',
           one: 'أمر واحد للتحقق.',
           two: 'أمران للتحقق.',
           few: `${toCheck} أمور للتحقق.`,
           many: `${toCheck} أمراً للتحقق.`,
           other: `${toCheck} أمر للتحقق.`,
-        }[pluralForm(toCheck, 'ar')]
-      }`,
+        }[pluralForm(toCheck, 'ar')],
+        lacks,
+      ]
+        .filter(Boolean)
+        .join(' '),
 
     offline: (moment) => `حُفظ على هذا الجهاز الساعة ${f.time(moment)}، وسيُرفع تلقائياً.`,
     offlineHint: 'لا توجد شبكة. اكتب ما تعرفه، وسنقرأ الإيصال لاحقاً.',

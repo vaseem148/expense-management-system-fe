@@ -1,6 +1,6 @@
 // Everything can be done without a mouse: a way past the navigation, the short keys, and a focus that can always be seen.
-import { arrive, arrived, open } from '../lib/browser.mjs';
-import { settled } from '../lib/checks.mjs';
+import { arrive, arrived, open, says } from '../lib/browser.mjs';
+import { lookAt, settled } from '../lib/checks.mjs';
 import { words } from '../lib/words.mjs';
 
 const t = words.en;
@@ -69,6 +69,14 @@ async function moving({ browser, site, people, problems, check }) {
         .catch(() => null);
       return title ? [] : ['the focus does not follow to the title of the page'];
     });
+  await check('? shows the list of all keys, and Esc closes it', async () => {
+    await page.keyboard.press('?');
+    await says(page, t.keys.goTo(t.nav.approvals));
+    const wrong = await lookAt(page, 'en');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('[role=dialog]'), { timeout: 5_000 });
+    return wrong;
+  });
   await check('Esc closes what lies over the page, and the focus goes back', async () => {
     const menu = await page.waitForSelector('[aria-expanded=false]');
     await menu.focus();

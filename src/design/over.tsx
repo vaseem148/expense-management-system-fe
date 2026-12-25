@@ -36,6 +36,17 @@ function useReturnFocus(open: boolean) {
 }
 
 /**
+ * The darkened page behind. No button in the browser: whatever opens there puts the focus on the first thing that takes it, and that has to
+ * be something a screen reader can say.
+ */
+function Shade({ onPress }: { onPress: () => void }) {
+  const style = { flex: 1, backgroundColor: 'rgba(30, 25, 26, 0.5)' };
+  if (Platform.OS === 'web')
+    return <View aria-hidden style={style} {...({ onClick: onPress } as object)} />;
+  return <Pressable aria-hidden onPress={onPress} style={style} />;
+}
+
+/**
  * One thing over the page: from below on the phone, a panel at the end side on a wide screen. Esc, the button and a press beside
  * it close it.
  */
@@ -80,12 +91,7 @@ export function Sheet({
           entering={FadeIn.duration(time.fade)}
           style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }}
         >
-          <Pressable
-            aria-hidden
-            tabIndex={-1}
-            onPress={onClose}
-            style={{ flex: 1, backgroundColor: 'rgba(30, 25, 26, 0.5)' }}
-          />
+          <Shade onPress={onClose} />
         </Animated.View>
         <Animated.View
           entering={entering}
@@ -199,12 +205,7 @@ export function Confirm({
           entering={FadeIn.duration(time.fade)}
           style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }}
         >
-          <Pressable
-            aria-hidden
-            tabIndex={-1}
-            onPress={onClose}
-            style={{ flex: 1, backgroundColor: 'rgba(30, 25, 26, 0.5)' }}
-          />
+          <Shade onPress={onClose} />
         </Animated.View>
         <Animated.View
           entering={FadeIn.duration(time.fade)}

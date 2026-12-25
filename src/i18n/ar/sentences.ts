@@ -467,6 +467,10 @@ export const sentences: typeof english = {
     const label = findingButtons[code];
     return severity === 'inform' && label === 'اذكر السبب' ? null : label;
   },
+  stillOpen: (fields) =>
+    fields.length > 0
+      ? `قبل التقديم أضف: ${f.list(fields.map((field) => missingField[field]))}.`
+      : '',
   findingCounts: ({ stop, warn }) =>
     [stop ? `${stop} يمنع الإرسال` : '', warn ? `${warn} للتحقق` : ''].filter(Boolean).join('، '),
   aloud: (sentence) => sentence,
@@ -520,7 +524,9 @@ export const sentences: typeof english = {
         : quoted.has(entry.kind)
           ? f.quote(entry.about)
           : f.safe(entry.about);
-    const line = `${activities[entry.kind](about)} ${by(entry.by ? full(entry.by.name) : null)}`;
+    // A card payment comes from the bank, so nobody is named.
+    const who = entry.kind === 'card_paid' ? '' : ` ${by(entry.by ? full(entry.by.name) : null)}`;
+    const line = `${activities[entry.kind](about)}${who}`;
     return entry.amount ? `${line}، ${f.money(entry.amount)}` : line;
   },
 

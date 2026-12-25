@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { useMe } from '@/api/session';
 import { useGet } from '@/api/useApi';
-import { Page, Strip, Txt, useScreen } from '@/design';
+import { linkTo, Page, Strip, Txt, useScreen } from '@/design';
 import { byDanger } from '@/desk/budgets';
 import { link } from '@/frame/paths';
 import { t } from '@/i18n/texts';
@@ -47,17 +47,14 @@ export function AllBudgets({ start }: { start: string }) {
           <View role="list" style={{ flexDirection: 'row', flexWrap: 'wrap', margin: -10 }}>
             {byDanger(budgets.data.items).map((one) => {
               const name = department(one.departmentId ?? '');
+              const { href, onPress } = link(`/budgets/${one.departmentId}?month=${month}`);
               return (
                 <View
                   role="listitem"
                   key={one.departmentId}
                   style={{ width: `${100 / inRow}%`, padding: 10 }}
                 >
-                  <Pressable
-                    role="link"
-                    aria-label={name}
-                    {...link(`/budgets/${one.departmentId}?month=${month}`)}
-                  >
+                  <Pressable role="link" aria-label={name} {...linkTo(href, onPress)}>
                     <Strip>
                       <Txt variant="heading" level={2}>
                         {name}

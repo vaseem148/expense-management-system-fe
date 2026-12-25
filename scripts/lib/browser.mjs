@@ -198,7 +198,7 @@ export async function go(page, path) {
     history.pushState(null, '', to);
     dispatchEvent(new PopStateEvent('popstate', { state: null }));
   }, path);
-  await arrived(page, path);
+  await arrived(page, path.split('?')[0]);
 }
 
 export const arrived = (page, path) =>

@@ -35,7 +35,8 @@ export async function openPage(content: ReactNode, role: Role, replies: Replies 
   const server = fakeApi({ role, replies }).install();
   const me = (await (await fetch('http://localhost/api/me')).json()) as Me;
   setLastAnswer(Date.now());
-  useSession.setState({ phase: 'in', me });
+  // The page of the test before may still be there and hear it.
+  await act(async () => useSession.setState({ phase: 'in', me }));
   await show(
     <QueryClientProvider client={createQueries()}>
       <DesignProvider still>
@@ -47,8 +48,14 @@ export async function openPage(content: ReactNode, role: Role, replies: Replies 
 }
 
 /** The example of the contract for this address, to change one thing in it. */
-export async function example<Body>(path: string, role: Role = 'finance'): Promise<Body> {
-  const answer = await fakeApi({ role }).answer(new Request(`http://localhost/api${path}`));
+export async function example<Body>(
+  path: string,
+  role: Role = 'finance',
+  method = 'GET',
+): Promise<Body> {
+  const answer = await fakeApi({ role }).answer(
+    new Request(`http://localhost/api${path}`, { method }),
+  );
   return (await answer.json()) as Body;
 }
 

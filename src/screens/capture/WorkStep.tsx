@@ -36,6 +36,7 @@ import { ClaimChoiceSheet, useOpenClaims } from '@/screens/claims/ClaimChoiceShe
 import { ExpenseStrip } from '@/screens/expenses/ExpenseStrip';
 import { rememberPurpose } from '@/screens/expenses/purposes';
 import { useCheck } from '@/screens/expenses/useCheck';
+import { useNeighbours } from '@/screens/expenses/useNeighbours';
 
 import { LargePicture, PictureToCompare, SmallPicture } from './CapturedPicture';
 
@@ -89,10 +90,17 @@ export function WorkStep({
     capturedAt: item.capturedAt,
     receiptId: item.receipt ? item.id : null,
   });
-  // What is only missing can be filled in later; the claim says so again before it is sent.
-  const findings = check?.findings.filter((finding) => finding.code !== 'incomplete') ?? [];
+  // What is only missing can be filled in later, so it stops nothing here. The end of the strip names it.
+  const incomplete = check?.findings.find((finding) => finding.code === 'incomplete');
+  const findings = check?.findings.filter((finding) => finding !== incomplete) ?? [];
   const stops = findings.filter((finding) => finding.severity === 'stop').length;
-  const toCheck = new Set([...unsure, ...missing]).size;
+  const wantsReason =
+    findings.some((finding) => finding.severity === 'warn') && !fields.justification.trim();
+  const toCheck = new Set([...unsure, ...missing]).size + stops + (wantsReason ? 1 : 0);
+  // A shop without a name has the marker already.
+  const stillOpen = t.stillOpen(
+    (incomplete?.details.fields ?? []).filter((field) => field !== 'merchant'),
+  );
   const shop = fields.merchant;
 
   function edit(more: Edits) {
@@ -112,6 +120,7 @@ export function WorkStep({
 
   const newest = claims.find((one) => one.state === 'draft');
   const chosen = claim.kind === 'one' ? claim.id : claim.kind === 'newest' ? newest?.id : undefined;
+  const neighbours = useNeighbours(chosen, item.expenseId);
   const claimLine = (
     <StripLine
       key="claim"
@@ -166,12 +175,21 @@ export function WorkStep({
       unsure={unsure}
       onEdit={edit}
       check={check ? { ...check, findings } : null}
+      actionOf={({ code }) =>
+        code === 'paid_by_card'
+          ? {
+              label: t.capture.wasCompanyCard,
+              onPress: () => edit({ paidWith: 'company_card', paidInCash: false }),
+            }
+          : undefined
+      }
       why={
         edits.categoryId === undefined && reading?.category
           ? t.capture.why(reading.category.why, shop)
           : undefined
       }
       claim={claimLine}
+      neighbours={neighbours}
       picture={wide ? null : <PictureToCompare item={item} shop={shop} />}
       head={
         item.refused || failed || reading?.fallback ? (
@@ -191,7 +209,8 @@ export function WorkStep({
             offline
               ? [t.capture.offline(item.capturedAt)]
               : [
-                  t.capture.toCheck(toCheck),
+                  toCheck > 0 || !stillOpen ? t.capture.toCheck(toCheck) : '',
+                  stillOpen,
                   reading && !failed ? t.capture.readBy(reading.engine, item.sample !== null) : '',
                 ]
           }
@@ -201,7 +220,16 @@ export function WorkStep({
   );
 
   const actions = (
-    <ActionBar>
+    <ActionBar
+      // The finding itself may stand far down the strip: here it says why the button is another one.
+      note={
+        stops > 0 && online ? (
+          <Txt variant="small" tone="on-machine" align="center">
+            {t.capture.stopped(stops)}
+          </Txt>
+        ) : null
+      }
+    >
       <Button
         kind="machine-quiet"
         label={t.capture.next}
@@ -215,7 +243,6 @@ export function WorkStep({
         label={!online ? t.capture.save : stops > 0 ? t.capture.saveForLater : t.capture.add}
         busy={saving}
         disabled={lost || (online && (working || !isReady(fields)))}
-        {...(stops > 0 ? { reason: t.capture.stopped(stops) } : null)}
         onPress={() => save('claim')}
       />
     </ActionBar>
@@ -230,6 +257,7 @@ export function WorkStep({
           fields.amount ? t.aloud(t.money(fields.amount)) : '',
           fields.spentOn ? t.day(fields.spentOn) : '',
           toCheck,
+          stillOpen,
         );
 
   const picture = wide ? (

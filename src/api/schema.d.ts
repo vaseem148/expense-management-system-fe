@@ -207,7 +207,7 @@ export interface paths {
         put?: never;
         /**
          * Send a picture or a PDF
-         * @description The file is turned upright, made smaller (at most 1600 pixels on the long side) and stored; reading happens afterwards. Ask
+         * @description The file is turned upright, made smaller (at most 1600 pixels wide) and stored; reading happens afterwards. Ask
          *     `GET /receipts/{id}` every second until `state` is `done` or `failed`. `duplicateOf` is known at once.
          */
         post: operations["uploadReceipt"];
@@ -284,7 +284,7 @@ export interface paths {
         };
         /**
          * The picture or the PDF
-         * @description `small` is always a JPEG at most 480 pixels wide (of a PDF its first page), `large` a JPEG at most 1600 pixels, `original` what is stored (for a PDF the PDF). `Cache-Control: private, max-age=86400`; a file never changes.
+         * @description `small` is always a JPEG at most 480 pixels wide (of a PDF its first page), `large` a JPEG at most 1600 pixels wide, `original` what is stored (for a PDF the PDF). `Cache-Control: private, max-age=86400`; a file never changes.
          */
         get: operations["getReceiptFile"];
         put?: never;
@@ -641,7 +641,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Card payments, newest first */
+        /**
+         * Card payments, newest first
+         * @description With `state=open` or `suggested` this is a list of things to do. Then what belongs to the own world comes first, and after it what a visitor of the demo may only look at.
+         */
         get: operations["listTransactions"];
         put?: never;
         post?: never;
@@ -700,7 +703,7 @@ export interface paths {
         };
         /**
          * Private spending on company cards that is owed to the company
-         * @description The own ones; for finance and administrators all.
+         * @description The own ones; for finance and administrators all. Newest first, and with `state=open` those of the own world before the others.
          */
         get: operations["listRepayments"];
         put?: never;
@@ -795,7 +798,7 @@ export interface paths {
         };
         /**
          * The reclaim report of a quarter, line by line
-         * @description Every approved expense of the quarter that carries VAT or should. The sums do not depend on the filters.
+         * @description Every approved expense of the quarter that carries VAT or should, newest first. The sums do not depend on the filters. With `status=review` the lines of the own world come first, because a visitor of the demo can only decide about those.
          */
         get: operations["getQuarter"];
         put?: never;

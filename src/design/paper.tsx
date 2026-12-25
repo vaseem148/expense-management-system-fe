@@ -1,11 +1,12 @@
 import * as Haptics from 'expo-haptics';
-import { Children, type ReactNode, useEffect, useId, useState } from 'react';
+import { Children, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Platform, Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
+  withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Line, Path, Pattern, Rect } from 'react-native-svg';
@@ -138,6 +139,25 @@ export function Strip({
   );
 }
 
+/** Around a strip that hangs in the machine. When it leaves it in front of the eyes, it drops, tilts a little and lies still. */
+export function TearOff({ hangs, children }: { hangs: boolean; children?: ReactNode }) {
+  const still = useReduceMotion();
+  const hung = useRef(hangs);
+  const drop = useSharedValue(0);
+  useEffect(() => {
+    if (hung.current && !hangs && !still)
+      drop.value = withSequence(
+        withTiming(1, { duration: time.tear / 2, easing: Easing.out(Easing.quad) }),
+        withTiming(0, { duration: time.tear / 2, easing: Easing.in(Easing.quad) }),
+      );
+    hung.current = hangs;
+  }, [hangs, still, drop]);
+  const falling = useAnimatedStyle(() => ({
+    transform: [{ translateY: 12 * drop.value }, { rotate: `${drop.value}deg` }],
+  }));
+  return <Animated.View style={falling}>{children}</Animated.View>;
+}
+
 /** The opening of the machine. A strip that hangs from it follows directly; `hangs={false}` stands below a strip that rises. */
 export function Slot({ hangs = true, style }: { hangs?: boolean; style?: StyleProp<ViewStyle> }) {
   const colors = useColors();
@@ -247,6 +267,8 @@ export function StripLine({
           flexWrap: 'wrap',
           alignItems: 'flex-end',
           alignContent: 'center',
+          // A value that finds no room beside its label stands at the end of the next line.
+          justifyContent: 'flex-end',
           columnGap: 6,
           minHeight: onPress && !wide ? 44 : 32,
         }}

@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { useMe } from '@/api/session';
 import { useGet } from '@/api/useApi';
-import { Avatar, Page, useScreen } from '@/design';
+import { Avatar, linkTo, Page, useScreen } from '@/design';
 import { link } from '@/frame/paths';
 import { hourInDubai, today } from '@/i18n/format';
 import { t } from '@/i18n/texts';
@@ -64,11 +64,12 @@ export function HomeScreen() {
 
 /** On the phone nothing else shows who is signed in. */
 function Myself({ name }: { name: string }) {
+  const { href, onPress } = link('/settings');
   return (
     <Pressable
       role="link"
       aria-label={t.nav.settings}
-      {...link('/settings')}
+      {...linkTo(href, onPress)}
       style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
     >
       <Avatar name={name} on="counter" />

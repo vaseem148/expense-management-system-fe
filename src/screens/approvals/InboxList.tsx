@@ -24,6 +24,7 @@ import {
   Txt,
   useScreen,
   useToast,
+  linkTo,
 } from '@/design';
 import { decide, undo } from '@/desk/decisions';
 import { pathOf } from '@/desk/log';
@@ -149,8 +150,7 @@ function Clean({
               <Pressable
                 role="link"
                 aria-label={label}
-                {...link(`/approvals/${claim.id}`)}
-                onPress={() => open(claim.id, wide)}
+                {...linkTo(link(`/approvals/${claim.id}`).href, () => open(claim.id, wide))}
                 className="web:hover:bg-sunken active:bg-sunken"
                 style={{
                   flex: 1,
@@ -217,8 +217,7 @@ function OddOne({ item, chosen }: { item: Approval; chosen: boolean }) {
     <Pressable
       role="link"
       aria-current={chosen ? 'page' : undefined}
-      {...link(`/approvals/${claim.id}`)}
-      onPress={() => open(claim.id, wide)}
+      {...linkTo(link(`/approvals/${claim.id}`).href, () => open(claim.id, wide))}
     >
       <Strip padded={false}>
         <View

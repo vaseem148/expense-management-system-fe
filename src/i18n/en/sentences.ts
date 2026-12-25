@@ -386,6 +386,11 @@ export const sentences = {
     const label = findingButtons[code];
     return severity === 'inform' && label === 'Say why' ? null : label;
   },
+  /** What the person still has to say, as one line at the end of a new expense; empty when it is all there. */
+  stillOpen: (fields: NonNullable<FindingDetails['fields']>): string =>
+    fields.length > 0
+      ? `Still open before you send it in: ${f.list(fields.map((field) => missingField[field]))}.`
+      : '',
   /** "2 stop it, 1 to check": the findings of a claim or an expense in a few words, for a row of a list. */
   findingCounts: ({ stop, warn }: { stop: number; warn: number }): string =>
     [stop ? `${stop} ${stop === 1 ? 'stops' : 'stop'} it` : '', warn ? `${warn} to check` : '']

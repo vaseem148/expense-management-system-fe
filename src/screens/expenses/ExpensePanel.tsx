@@ -36,6 +36,7 @@ import { useMove } from '@/screens/claims/useMove';
 import { ExpenseStrip } from './ExpenseStrip';
 import { updateOf } from './update';
 import { useCheck } from './useCheck';
+import { useNeighbours } from './useNeighbours';
 
 const home = { path: '/expenses', name: t.nav.expenses };
 
@@ -59,6 +60,7 @@ function Shown({ expense }: { expense: Expense }) {
   const { category } = useReference();
   const limit = useGet('/config', {}).data?.maxFileBytes ?? usualLimit;
   const cards = useGet('/cards', {}, { when: expense.transactionId !== null }).data?.items ?? [];
+  const neighbours = useNeighbours(editable ? claim?.id : undefined, id);
   const [typed, setTyped] = useState(() => unsaved.get(id) ?? null);
   const [open, setOpen] = useState<'claim' | 'delete' | null>(null);
   const [large, setLarge] = useState(false);
@@ -231,6 +233,7 @@ function Shown({ expense }: { expense: Expense }) {
         unsure={new Set()}
         {...(editable ? { onEdit: edit } : null)}
         check={edits ? (check ?? expense) : expense}
+        neighbours={neighbours}
         head={
           wide && tools ? (
             <View key="tools" style={{ position: 'absolute', end: 8, top: 6, zIndex: 1 }}>

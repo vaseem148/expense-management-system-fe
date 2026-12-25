@@ -6,12 +6,14 @@ import { clear, press, show } from '@/test/web';
 
 import {
   Button,
+  Confirm,
   DesignProvider,
   Field,
   Finding,
   type Language,
   Money,
   Row,
+  Sheet,
   StripLine,
   Table,
   Toggle,
@@ -110,6 +112,25 @@ it('puts the mistake of a field in the place of its hint and ties it to the fiel
   expect(help.getAttribute('role')).toBe('alert');
   expect(help.textContent).toBe('Type the whole address.');
   expect(document.body.textContent).not.toContain('Of your company');
+});
+
+it('puts the focus on something that can be heard when a sheet or a question opens', async () => {
+  const close = jest.fn();
+  await draw(<Sheet open title="Keyboard" closeLabel="Close" onClose={close} />);
+  expect(document.activeElement?.getAttribute('aria-label')).toBe('Close');
+  await tap(find('[role="dialog"]').parentElement!.querySelector<HTMLElement>('[aria-hidden]')!);
+  expect(close).toHaveBeenCalledTimes(1);
+  await draw(
+    <Confirm
+      open
+      title="Delete?"
+      action="Delete"
+      keep="Keep it"
+      onAction={close}
+      onClose={close}
+    />,
+  );
+  expect(document.activeElement?.textContent).toBe('Keep it');
 });
 
 it('switches over the whole line', async () => {

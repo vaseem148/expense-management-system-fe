@@ -32,14 +32,30 @@ export async function takeSample(page, { ask }, lang, id, query = '') {
   return seconds;
 }
 
+/**
+ * Remembers which expenses somebody has. What it gives back finds the one that has come since, or null. The list of the server is in the
+ * order of the days on the receipts, so the first of it is not the newest.
+ */
+export async function watchExpenses({ ask }) {
+  const all = async () => (await ask('GET', '/expenses?limit=100')).items.map(({ id }) => id);
+  const before = new Set(await all());
+  return async () => {
+    const added = (await all()).filter((id) => !before.has(id));
+    if (added.length > 1) throw new Error(`there are ${added.length} new expenses, not one`);
+    return added.length ? ask('GET', `/expenses/${added[0]}`) : null;
+  };
+}
+
 /** Puts what is on the strip into the claim that is offered. Gives back the expense as the server has it. */
-export async function addToClaim(page, { ask }, lang) {
+export async function addToClaim(page, person, lang) {
+  const added = await watchExpenses(person);
   await press(page, words[lang].capture.add);
   await page
     .waitForFunction(() => /\/claims\/.+/.test(location.pathname), { timeout: 20_000 })
     .catch(() => {
       throw new Error('it does not go on to the claim');
     });
-  const { items } = await ask('GET', '/expenses?limit=1');
-  return items[0];
+  const expense = await added();
+  if (!expense) throw new Error('the server has no new expense');
+  return expense;
 }

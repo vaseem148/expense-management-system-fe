@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
 import { useReference } from '@/api/reference';
+import { useMe } from '@/api/session';
 import type { Claim } from '@/api/types';
 import { useGet } from '@/api/useApi';
 import { Meter, Section, Strip, Txt } from '@/design';
@@ -10,12 +11,15 @@ import { t } from '@/i18n/texts';
 /** What this claim does to the budget of its department. Left out when nobody may tell this person. */
 export function BudgetAfter({ claim }: { claim: Claim }) {
   const { department } = useReference();
+  const me = useMe();
   const month = monthOf(claim);
   const departmentId = claim.owner.departmentId;
+  // Managers are told the budget of their own department only, also when somebody from another one reports to them.
+  const told = me.can.includes('see_company') || me.person.departmentId === departmentId;
   const budget = useGet(
     '/budgets/{departmentId}/{month}',
     { path: { departmentId, month: month ?? '' } },
-    { when: month !== null },
+    { when: month !== null && told },
   );
   const name = department(departmentId);
   const now = budget.data?.budget;

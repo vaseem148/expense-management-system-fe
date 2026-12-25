@@ -141,6 +141,8 @@ export const capture = {
     noVat: 'none shown',
     paidWith: 'Paid with',
     inCash: 'Paid in cash',
+    /** The answer to "This was paid with a company card". */
+    wasCompanyCard: 'Yes, it was the company card',
     invoiceNumber: 'Invoice no.',
     invoiceKind: 'Kind of receipt',
     items: counted({ one: '# item', other: '# items' }),
@@ -161,6 +163,7 @@ export const capture = {
     attendees: 'Who was there?',
     attendeesHint: 'Names and companies of the guests',
     people: 'People at the table',
+    peopleHint: 'You and your guests',
     nights: 'Nights',
     sayWhy: 'Say why in one sentence',
     rate: (foreign: Money, rate: number, day: string) =>
@@ -195,13 +198,15 @@ export const capture = {
       'We could not read this one. Type the four lines yourself; the picture stays with it.',
     readAgain: 'Read it again',
 
-    /** Said aloud once the strip has printed: "Karak House, 186 dirhams, 21 December. 2 things to check." */
-    printedAloud: (shop: string, total: string, day: string, toCheck: number) =>
-      `${[shop, total, day].filter(Boolean).join(', ')}. ${
-        toCheck === 0
-          ? 'Nothing to check.'
-          : `${toCheck} ${toCheck === 1 ? 'thing' : 'things'} to check.`
-      }`,
+    /** Said aloud once the strip has printed: "Karak House, 186 dirhams, 21 December. 2 things to check.", and what is still open. */
+    printedAloud: (shop: string, total: string, day: string, toCheck: number, lacks: string) =>
+      [
+        `${[shop, total, day].filter(Boolean).join(', ')}.`,
+        toCheck > 0 ? `${toCheck} ${toCheck === 1 ? 'thing' : 'things'} to check.` : '',
+        lacks || (toCheck > 0 ? '' : 'Nothing to check.'),
+      ]
+        .filter(Boolean)
+        .join(' '),
 
     offline: (moment: number | string) =>
       `Saved on this device at ${f.time(moment)}. It goes up by itself.`,

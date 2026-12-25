@@ -11,6 +11,7 @@ import {
   Perforation,
   Strip,
   StripLine,
+  TearOff,
   Txt,
   useScreen,
 } from '@/design';
@@ -51,30 +52,34 @@ export function ClaimRoll({
   const { wide } = useScreen();
   const inset = wide ? 24 : 16;
   const byCard = claim.total.amount - claim.payable.amount;
+  // In the hands of its owner it still hangs in the machine; sending it in tears it off.
+  const hangs = claim.state === 'draft' || claim.state === 'changes_requested';
   return (
-    <Strip>
-      <View role="list">
-        {claim.expenses.map((expense, at) => (
-          <View role="listitem" key={expense.id}>
-            {at > 0 ? <Perforation bleed={inset} /> : null}
-            <Piece
-              expense={expense}
-              open={open === expense.id}
-              onPress={() => onOpen(open === expense.id ? null : expense.id)}
-              onPicture={() => onPicture(expense.id)}
-              picture={picture}
-              owner={owner}
-              below={below}
-            />
-          </View>
-        ))}
-      </View>
-      <Perforation bleed={inset} />
-      <StripLine label={t.claim.toPayBack} amount={claim.payable.amount} />
-      {byCard > 0 ? <StripLine label={t.claim.byCard} amount={byCard} /> : null}
-      {keptBack > 0 ? <StripLine label={t.claim.keptBack} amount={-keptBack} /> : null}
-      <StripLine strong label={t.claim.total} amount={claim.total.amount} />
-    </Strip>
+    <TearOff hangs={hangs}>
+      <Strip edge={hangs ? 'straight' : 'torn'}>
+        <View role="list">
+          {claim.expenses.map((expense, at) => (
+            <View role="listitem" key={expense.id}>
+              {at > 0 ? <Perforation bleed={inset} /> : null}
+              <Piece
+                expense={expense}
+                open={open === expense.id}
+                onPress={() => onOpen(open === expense.id ? null : expense.id)}
+                onPicture={() => onPicture(expense.id)}
+                picture={picture}
+                owner={owner}
+                below={below}
+              />
+            </View>
+          ))}
+        </View>
+        <Perforation bleed={inset} />
+        <StripLine label={t.claim.toPayBack} amount={claim.payable.amount} />
+        {byCard > 0 ? <StripLine label={t.claim.byCard} amount={byCard} /> : null}
+        {keptBack > 0 ? <StripLine label={t.claim.keptBack} amount={-keptBack} /> : null}
+        <StripLine strong label={t.claim.total} amount={claim.total.amount} />
+      </Strip>
+    </TearOff>
   );
 }
 
